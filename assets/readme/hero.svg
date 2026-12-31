@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="332" viewBox="0 0 1200 332" role="img" aria-labelledby="title desc">
+  <title id="title">对稿 · 两版 PDF，回到原页核对</title>
+  <desc id="desc">修订稿插入说明页后，原稿第 2 页的 48 ms 对应修订稿第 3 页的 48 s。两张校样突出显示单位变化。</desc>
+  <rect width="1200" height="332" rx="22" fill="#102B45"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+    <g id="wordmark">
+      <g transform="translate(56 68) scale(1.93)">
+        <path fill="#6F9BFF" d="M1 5A4 4 0 0 1 5 1h12l2 4v33l-6-4H5a4 4 0 0 1-4-4Z"/>
+        <path fill="#F9FCFF" d="m22 5 2-4h11a4 4 0 0 1 4 4v25a4 4 0 0 1-4 4h-8l-5 4Z"/>
+        <path stroke="#fff" stroke-width="2" d="M6 10h8M6 16h8M6 22h5"/>
+        <path stroke="#102B45" stroke-width="2" d="M27 10h7M27 16h7"/>
+        <path fill="none" stroke="#0D7163" stroke-width="3" d="m25 24 3 3 7-7"/>
+      </g>
+      <text x="152" y="137" fill="#F9FCFF" font-size="83" font-weight="750" letter-spacing="2">对稿</text>
+      <text x="346" y="132" fill="#95E9D6" font-size="27" letter-spacing="3" font-weight="600">DUIGAO</text>
+      <text x="55" y="212" fill="#F9FCFF" font-size="38" font-weight="650">两版 PDF，原页对照</text>
+      <text x="57" y="266" fill="#C6DBEE" font-size="26">修订核对　/　匿名送审</text>
+    </g>
+    <g id="original" transform="translate(529 34)">
+      <path fill="#F9FCFF" d="M12 0h213l35 35v217q0 12-12 12H12Q0 264 0 252V12Q0 0 12 0"/>
+      <path fill="#CBDDFB" d="M225 0v26q0 9 9 9h26Z"/>
+      <path fill="#214CC2" d="M24 0h45v67L46 55 24 67Z"/>
+      <text x="46" y="41" text-anchor="middle" fill="#fff" font-size="28" font-weight="750">A</text>
+      <text x="95" y="46" fill="#214CC2" font-size="30" font-weight="650">第 2 页</text>
+      <path d="M29 90H210 M29 211H231 M29 233H173" stroke="#CFDCEA" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <rect x="113" y="113" width="111" height="68" rx="5" fill="#FFE2A0"/>
+      <text x="30" y="166" fill="#102B45" font-size="61" font-weight="700">48</text>
+      <text x="124" y="166" fill="#603D11" font-size="57" font-weight="650">ms</text>
+      <path stroke="#B47709" stroke-width="4" d="M113 182h111"/>
+    </g>
+    <g id="correspondence" stroke="#95E9D6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M812 182h47m-15-15 15 15-15 15"/>
+    </g>
+    <g id="revision" transform="translate(884 34)">
+      <path fill="#F9FCFF" d="M12 0h213l35 35v217q0 12-12 12H12Q0 264 0 252V12Q0 0 12 0"/>
+      <path fill="#B9E6DE" d="M225 0v26q0 9 9 9h26Z"/>
+      <path fill="#0D7163" d="M24 0h45v67L46 55 24 67Z"/>
+      <text x="46" y="41" text-anchor="middle" fill="#fff" font-size="28" font-weight="750">B</text>
+      <text x="95" y="46" fill="#0D7163" font-size="30" font-weight="650">第 3 页</text>
+      <path d="M29 90H210 M29 211H231 M29 233H173" stroke="#CFDCEA" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <rect x="113" y="113" width="54" height="68" rx="5" fill="#FFD0BE"/>
+      <text x="30" y="166" fill="#102B45" font-size="61" font-weight="700">48</text>
+      <text x="126" y="166" fill="#8A351D" font-size="57" font-weight="650">s</text>
+      <path stroke="#B94D2A" stroke-width="4" d="M113 182h54"/>
+    </g>
+  </g>
+</svg>

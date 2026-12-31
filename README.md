@@ -1,33 +1,53 @@
-# 对稿　离线核对两份 PDF
+<p align="center">
+  <a href="https://dwade-shan3.github.io/duigao/">
+    <img src="./assets/readme/hero.svg" width="100%" alt="对稿 · 在两版 PDF 的原页上对照改动。原稿第 2 页的 48 ms 变成了修订稿第 3 页的 48 s。">
+  </a>
+</p>
 
-**改完文稿，数字没变，单位却从 48 ms 变成了 48 s。** 对稿会把这处改动放回两份 PDF 的原页。即使修订稿多了一页说明，你仍能看到左边第 2 页和右边第 3 页的对应位置。
+<p align="center">
+  <strong><a href="https://dwade-shan3.github.io/duigao/">在线试用</a></strong> · <a href="https://github.com/Dwade-Shan3/duigao/releases/download/v0.2.0/duigao-v0.2.0-offline.zip">离线下载</a> · <a href="https://dwade-shan3.github.io/duigao/demo/">演示</a> · <a href="docs/使用指南.md">指南</a> · <a href="README.en.md">English</a>
+</p>
 
-[三分钟上手](docs/使用指南.md) · [模板与命令行](docs/模板复跑.md) · [算法和局限](docs/核对原理.md) · [参与改进](CONTRIBUTING.md) · [English](README.en.md)
+**对稿** 帮你在浏览器里核对两版 PDF。修订稿多了一页说明，也能并排看到同一句话在两版中的位置。改好原文，换掉右边的 PDF 就能复查。
 
-![虚构周报中的数字变化与两份原页](docs/修订核对.png)
+## 数字没变，时间却差了一千倍
 
-## 直接试用
+打开[在线版](https://dwade-shan3.github.io/duigao/)，点「用示例试一遍」，再选「单位待核」。这份虚构周报把 `48 ms` 改成了 `48 s`。原稿第 2 页和修订稿第 3 页会同时高亮对应的那一行。
 
-从离线版压缩包中解压 `对稿.html`，在近期桌面版 Edge 或 Chrome 中打开，无需安装 Node.js，也不用登录。浏览器只读取你选择的本地文件。两个模式各有一套虚构样稿，点击「用示例试一遍」即可体验，包括修订后的第三份稿。
+[![对稿真实界面。左侧是四项复核清单，右侧两份 PDF 分别高亮教学楼请求时延的 ms 和 s。](assets/readme/review.png)](https://dwade-shan3.github.io/duigao/demo/)
 
-| 你正在做什么 | 选择 | 重点看什么 |
-| --- | --- | --- |
-| 改报告、修订论文或重新排版 | 日常修订 | 先看数字、单位和符号，再回到全部提示检查改写、漏句和新增。可设定两版都应出现的词 |
-| 准备匿名送审 | 匿名送审 | 输入作者、导师或其他需要隐藏的准确写法。正文可限页，隐名词仍查 B 稿全部可提取文字，可额外查常见文件属性 |
+1. 点「数字与单位」，还会看到 `94.8% → 84.8%` 和 `≥ 60 → ≤ 60`。
+2. 切回「全部提示」，还有一句「维护时段的记录不纳入汇总。」被删掉了。
+3. 标记需要修改的内容，导出清单，再点「复查修订稿」。示例会换入修正稿，提示从 4 项降到 0 项。
 
-点击一项可跳到对应位置。核实后标记「符合预期」或「需要修改」，再导出 TXT 或 JSON 清单。修改需在原文档里完成。重新导出后只替换 B 稿即可复查。
+想自己选文件？[下载现场试用包](https://github.com/Dwade-Shan3/duigao/releases/download/v0.2.0/duigao-v0.2.0-trial.zip)，解压后打开 `00-现场试用.html`。里面有完整软件、另一组虚构 PDF 和折叠答案。
 
-清单保留类型、页码、数量、覆盖提示和标记，不带出文件名、正文、隐名词或原页图片。清单仍能反映文稿结构，请自行保管。页面不自动保存进度。
+## 核对自己的稿件
 
-## 核对边界
+**日常修订**　左边放原稿，右边放修订稿。封面和目录允许变动时，可以分别指定正文页码，也可以用两稿共有的起止句限定范围。数字筛选只帮助安排复核顺序，漏句和改写请在完整清单里看。
 
-- 仅处理你有权打开、来源可信、可提取文字的 PDF。每份上限 48 MiB、360 页、60 万个提取字符。结果依赖文字层与版面读取顺序。
-- 图片、公式、扫描文字、复杂表格、批注、附件、文件名和隐藏图层仍需人工核实。不会自动改稿、去除姓名、评定查重率或判定符合学校要求。
-- 数字与单位筛选只帮助排优先级。零提示表示在本次范围和读出的内容里没有列出提示。提交前请用独立阅读器检查原件。
+**匿名送审**　填入需要隐藏的姓名、学号或其他写法。即使只对照几页正文，隐名词也会在匿名稿全部可提取文字中查找，还可检查常见文件属性。
 
-## 开发与复测
+<details>
+<summary>看匿名送审示例 · 封面删了姓名，附录和作者属性里还有</summary>
 
-源码使用 ES 模块。需要 Node.js 22.13+，推荐使用 Node.js 24。项目自带虚构 PDF，无须额外安装 Python 来构建网页。
+![虚构论文的匿名送审结果。普通稿首页与匿名稿第四页出现同一姓名，文件作者属性单独列为一项。](docs/送审核对.png)
+
+同名引用、附录署名和作者属性需要分别判断。工具只标出线索，不会修改 PDF 或自动判定送审合规。
+
+</details>
+
+### 文件留在本机
+
+- [离线版](https://github.com/Dwade-Shan3/duigao/releases/download/v0.2.0/duigao-v0.2.0-offline.zip) 解压后用近期桌面版 Edge 或 Chrome 打开 `对稿.html`，可断网使用。在线版也在浏览器内处理所选 PDF。私密文稿建议优先使用离线版。
+- TXT 和 JSON 清单保留类型、位置、计数与标记，不含原文、核对词、文件名和截图。清单仍会透露文稿结构，请妥善保管。页面不自动保存进度。
+- 仅打开来源可信的 PDF。每份最多 48 MiB、360 页、60 万个提取字符。仅比较可提取文字，无法识别扫描件里的字。图片、公式、批注、附件、文件名及复杂排版请人工核对。**零提示不能证明完全匿名。**
+
+[核对原理与限制](docs/核对原理.md) · [隐私与问题反馈](SECURITY.md)
+
+## 本地构建与命令行
+
+需要 Node.js 22.13 或更高版本，推荐 Node.js 24。安装依赖后，构建会生成 `dist/对稿.html`。
 
 ```sh
 npm ci --ignore-scripts
@@ -35,19 +55,19 @@ npm test
 npm run build
 ```
 
-生成 `dist/对稿.html`。浏览器版包含 PDF.js、Worker、字符映射与标准字体资源。安装依赖时需要 npm 源或本地缓存，构建完成后浏览器使用不依赖网络。可选的浏览器回归测试需要 Python、Playwright 和本机 Edge。
-
-```sh
-python tests/browser_smoke.py
-```
-
-命令行可用于模板回归。前一条示例使用修正稿，退出码应为 0。后一条使用带有改动的稿件，应为 1。覆盖不完整或输入无效时为 2。
+用于模板回归时，下面两条命令分别核对修正稿和带有改动的稿件。退出码 `0` 表示没有提示，`1` 表示有待核对项，`2` 表示输入无效或覆盖不完整。
 
 ```sh
 node scripts/cli.mjs examples/report.pdf examples/corrected.pdf examples/revision.json
 node scripts/cli.mjs examples/report.pdf examples/edited.pdf examples/revision.json
 ```
 
-[版本变化](CHANGELOG.md) · [隐私与反馈](SECURITY.md) · [第三方组件](THIRD_PARTY.md) · [Apache-2.0](LICENSE)
+[模板与命令行](docs/模板复跑.md) · [浏览器测试与验收](docs/开发与验收.md) · [全部发行文件](https://github.com/Dwade-Shan3/duigao/releases/latest)
 
-本项目使用 AI 辅助编写代码、样稿、文档与测试。第三方组件保留各自许可。示例数据全部虚构，测试结果仅描述对应版本与输入。
+## 参与改进
+
+遇到漏报或误报，可以用虚构的两三行文字[提交复现步骤](https://github.com/Dwade-Shan3/duigao/issues/new/choose)。请勿附真实论文或私密截图。想写代码，可以从[中文页码输入、待改页索引等小任务](CONTRIBUTING.md)开始。
+
+项目使用 AI 辅助编写代码、样稿、测试与文档。示例内容均为虚构。项目采用 [Apache-2.0](LICENSE)，PDF.js 及随附资源保留[各自许可](THIRD_PARTY.md)。
+
+[版本记录](CHANGELOG.md) · [贡献指南](CONTRIBUTING.md) · [English](README.en.md)
