@@ -1,0 +1,6 @@
+{
+  "purpose": "revision",
+  "fields": [{ "value": "校园网络体验周报", "keep": true }],
+  "regions": [["以下为本周汇总。", "本周汇总到此结束。"]],
+  "ignoreMargins": true
+}

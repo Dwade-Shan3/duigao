@@ -1,0 +1,10 @@
+{
+  "fields": [
+    { "role": "作者", "value": "江溪禾" },
+    { "role": "导师", "value": "许云舟" },
+    { "role": "保留内容", "value": "校园步道雨后通行观察", "keep": true }
+  ],
+  "regions": [["本次记录覆盖三个观测点。", "以上为本次巡测记录。"]],
+  "ignoreMargins": true,
+  "checkMetadata": true
+}

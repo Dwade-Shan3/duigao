@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>对稿 · 两份 PDF 的修订与送审核对</title>
+<link rel="icon" href="data:,">
+<style>__CSS__</style>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="i-logo" viewBox="0 0 40 40"><path fill="#214cc2" d="M1 5A4 4 0 0 1 5 1h12l2 4v33l-6-4H5a4 4 0 0 1-4-4Z"/><path fill="#142c45" d="M22 5l2-4h11a4 4 0 0 1 4 4v25a4 4 0 0 1-4 4h-8l-5 4Z"/><path stroke="white" stroke-width="2" d="M6 10h8M6 16h8M6 22h5m16-12h7m-7 6h7"/><path fill="none" stroke="#65e6c2" stroke-width="3" d="m25 24 3 3 7-7"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2.5-3 2.2-3 4.5m0 3.4v.1"/></symbol>
+<symbol id="i-cross" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="i-change" viewBox="0 0 24 24"><path d="M4 8h16l-4-4m4 12H4l4 4"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7l-5-5Zm0 0v6h5M8 12h8m-8 4h6"/></symbol>
+<symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 7h11a6 6 0 0 1 0 12H8M8 3 4 7l4 4"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12l-5-5m5 5 5-5M4 14v6h16v-6"/></symbol>
+<symbol id="i-max" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></symbol>
+<symbol id="i-view" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="m12 3 10 17H2L12 3Zm0 6v4m0 3v.1"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6V4h7l2 3h9v13H3zm0 5h18"/></symbol>
+</defs></svg>
+<header class="topbar">
+ <div class="brand"><svg aria-hidden="true"><use href="#i-logo"/></svg><b>对稿</b><span class="brand-note" id="brandNote">PDF 文稿核对</span></div>
+ <nav><span class="local"><svg class="icon"><use href="#i-lock"/></svg>仅在本机处理</span>
+ <button id="help" class="quiet"><svg class="icon"><use href="#i-help"/></svg>使用说明</button>
+ <button id="reset" class="quiet" hidden>清空</button></nav>
+</header>
+<noscript>对稿需要 JavaScript。请下载后使用新版 Edge、Chrome 或 Firefox 打开。</noscript>
+<main id="setup" class="setup">
+ <div class="purposebar">
+  <div class="purpose-switch" id="purposes" role="group" aria-label="核对方式">
+   <button type="button" data-purpose="revision" aria-pressed="true"><svg class="icon"><use href="#i-change"/></svg>日常修订</button>
+   <button type="button" data-purpose="anonymous" aria-pressed="false"><svg class="icon"><use href="#i-user"/></svg>匿名送审</button>
+  </div>
+ </div>
+ <div class="intro">
+  <div><h1 id="setupTitle">改完这一版，哪里变了？</h1>
+  <p id="setupText">对照两份 PDF，定位改动的数字、单位和漏句，回到两份原页复核。</p></div>
+  <button id="demo" class="sample"><svg class="icon"><use href="#i-view"/></svg>用示例试一遍</button>
+ </div>
+ <div class="sheets">
+  <label class="sheet" id="slot0" for="file0">
+   <span class="sheet-id">A</span>
+   <span class="sheet-body"><span class="sheet-title">普通稿</span><span class="file-name">选择或拖入原始 PDF</span>
+    <span class="select"><svg class="icon"><use href="#i-folder"/></svg><span>选择文件</span></span></span>
+   <span class="paper" aria-hidden="true"><span>学位论文</span><i></i><i></i><i></i><em>作者</em><i></i></span>
+   <input id="file0" type="file" accept=".pdf,application/pdf" aria-label="选择普通稿">
+  </label>
+  <button class="swap" id="swap" title="交换两份文件和页码范围" aria-label="交换普通稿和匿名稿" disabled><svg class="icon"><use href="#i-change"/></svg></button>
+  <label class="sheet anon" id="slot1" for="file1">
+   <span class="sheet-id">B</span>
+   <span class="sheet-body"><span class="sheet-title">匿名稿</span><span class="file-name">选择或拖入送审 PDF</span>
+    <span class="select"><svg class="icon"><use href="#i-folder"/></svg><span>选择文件</span></span></span>
+   <span class="paper" aria-hidden="true"><span>学位论文</span><i></i><i></i><i></i><em>匿名</em><i></i></span>
+   <input id="file1" type="file" accept=".pdf,application/pdf" aria-label="选择匿名稿">
+  </label>
+ </div>
+ <div id="exampleHint" class="notice" hidden>当前是虚构样稿。切换到自己的文件前，请先清空示例。</div>
+ <form id="form" autocomplete="off" spellcheck="false">
+  <div class="inputs" id="wordFields">
+   <label id="privateField">匿名稿里要隐藏的词 <span class="optional">选填</span>
+    <input id="private" type="text" placeholder="作者、导师、学号，多个词用逗号隔开" maxlength="1500"></label>
+   <label>两稿都要保留的词 <span class="optional">选填</span>
+    <input id="keep" type="text" placeholder="例如论文题目、关键术语" maxlength="1500"></label>
+  </div>
+  <div class="scopearea">
+   <div class="scopehead"><b>正文对照范围</b>
+    <div role="group" aria-label="正文对照范围" class="segmented" id="scopes">
+     <button type="button" data-scope="full" aria-pressed="true">全文</button>
+     <button type="button" data-scope="pages" aria-pressed="false">按页码</button>
+     <button type="button" data-scope="markers" aria-pressed="false">按起止句</button>
+    </div>
+    <button type="button" id="options" class="quiet" aria-expanded="false" aria-controls="optionFields">更多选项<svg class="icon"><use href="#i-down"/></svg></button>
+   </div>
+   <div class="inputs scopeinputs" id="pageFields" hidden>
+     <label>普通稿页码<input id="pages0" placeholder="例如 3-48，留空表示全部" maxlength="24"></label>
+     <label>匿名稿页码<input id="pages1" placeholder="例如 4-49，按实际页序填写" maxlength="24"></label>
+   </div>
+   <div class="inputs scopeinputs" id="markerFields" hidden>
+     <label>共同起句<input id="start" placeholder="两稿中唯一的完整句子" maxlength="300"></label>
+     <label>共同止句<input id="end" placeholder="只比对两句之间的文字" maxlength="300"></label>
+   </div>
+   <p class="dim" id="scopeHelp">全文包含封面和致谢。隐名词始终查整份匿名稿，包括页眉页脚。</p>
+   <div id="optionFields" hidden>
+     <label><input type="checkbox" id="trim" checked>正文对照时忽略疑似重复页眉、页脚和页码</label>
+     <label id="metadataField"><input type="checkbox" id="meta" checked>检查匿名稿的作者属性与常见元数据中的隐名词</label>
+   </div>
+  </div>
+  <div class="error" id="problem" role="alert" hidden></div>
+  <div class="actions">
+   <p class="dim">每份最多 48 MB、360 页。仅核对文字层，图片和批注需另查。</p>
+   <button id="run" class="primary" type="submit" disabled>开始核对<svg class="icon"><use href="#i-right"/></svg></button>
+  </div>
+ </form>
+ <footer><span>对稿 0.2.0　离线版</span><button class="quiet" id="notices">开源组件</button></footer>
+</main>
+<section id="loading" class="loading" hidden aria-label="正在处理文件">
+ <h2 id="progressLabel" role="status">正在读取 PDF</h2><progress id="progress" max="100"></progress><p>文件只在当前窗口中处理。</p>
+ <button class="secondary" id="cancel">取消核对</button>
+</section>
+<main id="workspace" hidden>
+ <div class="workbar">
+  <button class="quiet" id="back"><svg class="icon"><use href="#i-left"/></svg>调整范围</button>
+  <span id="pairName"></span>
+  <button id="coverage" class="quiet">核对范围</button>
+  <button id="export" class="secondary"><svg class="icon"><use href="#i-download"/></svg>导出清单</button>
+ </div>
+ <div class="workgrid">
+  <aside class="index">
+    <div class="index-head">
+     <h2 id="reviewTitle" tabindex="-1">复核清单</h2>
+     <div id="stat" aria-live="polite"></div>
+     <div class="track"><div id="bar"></div></div>
+     <select id="filter" aria-label="按类别筛选"></select>
+     <button type="button" id="dataFocus" class="data-shortcut" aria-pressed="false" hidden></button>
+    </div>
+    <div id="items" class="items" aria-label="提示列表"></div>
+  </aside>
+  <section class="focus" id="focus">
+   <p id="rerunSummary" class="round-note" role="status" hidden></p>
+   <div id="inspector">
+    <div class="focus-title"><h2 id="issueTitle" aria-live="polite"></h2>
+     <div class="pager"><button id="prev" class="square" title="上一项 (K)" aria-label="上一项"><svg class="icon"><use href="#i-left"/></svg></button>
+     <span id="pos"></span>
+     <button id="next" class="square" title="下一项 (J)" aria-label="下一项"><svg class="icon"><use href="#i-right"/></svg></button></div>
+    </div>
+    <div id="issueDetail"></div>
+    <div class="review-actions"><button id="accept" class="accept" aria-pressed="false">符合预期</button><button id="fix" class="fix" aria-pressed="false">需要修改</button>
+    <button id="undo" class="quiet" hidden>撤销标记</button><span id="decision" role="status"></span></div>
+   </div>
+   <div id="empty" hidden></div>
+   <div id="previews" class="previews"></div>
+   <p class="caution" id="caution">页码按 PDF 实际页序从 1 计。彩色标注指向原文所在行，虚线标出增删位置附近的文字。请以原件为准。</p>
+  </section>
+ </div>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="modalHead"><h2 id="modalTitle"></h2>
+<button class="square" id="dismiss" aria-label="关闭"><svg class="icon"><use href="#i-cross"/></svg></button></div>
+<div class="modalBody" id="modalBody"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="application/json" id="bundle">__BUNDLE__</script>
+<script type="module">__CODE__</script>
+<script>if (!('withResolvers' in Promise) || !('toSorted' in Array.prototype)) { document.getElementById('problem').hidden=false; document.getElementById('problem').textContent='请用近期版本的 Edge、Chrome 或 Firefox 打开本文件。' }</script>
+</body></html>
