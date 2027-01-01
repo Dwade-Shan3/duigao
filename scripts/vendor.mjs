@@ -18,6 +18,12 @@ export function resources(){
   return out;
 }
 export function notices(){
-  return ['LICENSE','cmaps/LICENSE','standard_fonts/LICENSE_FOXIT','standard_fonts/LICENSE_LIBERATION']
-    .map(name=>'pdfjs-dist/'+name+'\n\n'+fs.readFileSync(path.join(vendor,name),'utf8')).join('\n\n');
+  const texts=['LICENSE','cmaps/LICENSE','standard_fonts/LICENSE_FOXIT','standard_fonts/LICENSE_LIBERATION']
+    .map(name=>'pdfjs-dist/'+name+'\n\n'+fs.readFileSync(path.join(vendor,name),'utf8'));
+  for(const [name,file] of [['@zip.js/zip.js','LICENSE'],['sax','LICENSE.md']]){
+    const manifest=fileURLToPath(import.meta.resolve(name+'/package.json'));
+    const {version}=JSON.parse(fs.readFileSync(manifest,'utf8'));
+    texts.push(name+' '+version+'\n\n'+fs.readFileSync(path.join(path.dirname(manifest),file),'utf8'));
+  }
+  return texts.join('\n\n');
 }

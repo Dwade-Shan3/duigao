@@ -36,6 +36,7 @@ function agrees(row,peers){
 }
 export function marginSet(doc,markers=[]) {
   const ignore=new Set(),edges=[];
+  if(doc.format==='docx')return ignore;
   // Bound manuscripts sometimes insert completely blank, unnumbered leaves.
   // Evaluate folio progression with and without those leaves. Display and
   // report locations remain physical page numbers in either convention.
@@ -81,14 +82,21 @@ export function marginSet(doc,markers=[]) {
     if(agrees(e,underlying.filter(o=>o!==e&&Math.abs(o.y-e.y)<.007)))ignore.add(e.row);
   return ignore;
 }
+function* documentLines(doc,range){
+  if(doc.format==='docx'){yield* doc.paragraphs;return;}
+  for(const page of doc.pages)if(!range||(page.number>=range[0]&&page.number<=range[1]))yield* page.lines;
+}
+const coordinate=line=>line.paragraph??line.page;
 function stream(doc,omit,range) {
   const words=[],lines=[],offsets=[],spaced=new Set(),breaks=[];
+  const positions=[];
   let text='';
-  for (const p of doc.pages) {
-    if(range && (p.number<range[0]||p.number>range[1])) continue;
-    for (const l of p.lines) {
+  for (const l of documentLines(doc,range)) {
       if(omit?.has(l)) continue;
       const line=l.text.normalize('NFC');
+      // Runs in one Word paragraph are contiguous. Joining unrelated
+      // paragraphs or cells is insufficient evidence for a positive match.
+      if(l.paragraph&&words.length)breaks.push(text.length);
       let cutIndex=0;
       for (const hit of line.matchAll(/[0-9]+(?:\.[0-9]+)*%?|[a-zA-Z]+|[^\s\u00ad\u200b\ufeff]/gu)) {
         if(words.length && /^[a-zA-Z0-9]/u.test(hit[0]) && /[a-zA-Z0-9%]$/u.test(words.at(-1)) &&
@@ -97,9 +105,9 @@ function stream(doc,omit,range) {
           breaks.push(text.length);cutIndex++;
         }
         offsets.push(text.length);
+        if(l.paragraph)positions.push(hit.index);
         words.push(hit[0]);lines.push(l);text+=hit[0];
       }
-    }
   }
   offsets.push(text.length);
   function at(position) {
@@ -121,22 +129,48 @@ function stream(doc,omit,range) {
     }
     return lo<breaks.length && breaks[lo]<end;
   }
-  return {text,words,lines,offsets,at,spaced,excerpt,spansGap};
+  return {text,words,lines,offsets,positions,at,spaced,excerpt,spansGap};
 }
-function locations(s,i,j) {
+function locations(s,i,j,from=s.offsets[i],to=s.offsets[j]) {
   if(!s.words.length) return null;
   const start=Math.max(0,Math.min(i,s.lines.length-1));
   const end=Math.max(start,Math.min(j-1,s.lines.length-1));
-  const p=s.lines[start].page;
+  const first=s.lines[start],lastLine=s.lines[end];
+  const context={empty:i===j,
+    before:s.excerpt(Math.max(0,i-22),i).slice(-46)+(s.spaced.has(i)?' ':''),
+    after:(s.spaced.has(j)?' ':'')+s.excerpt(j,Math.min(s.words.length,j+22)).slice(0,46)};
+  if(first.paragraph){
+    const begin=s.positions[start]+from-s.offsets[start];
+    const finish=s.positions[end]+to-s.offsets[end];
+    return {paragraph:first.paragraph,end:lastLine.paragraph,cell:first.cell,begin,finish,...context};
+  }
+  const p=first.page;
   const boxes=[];
   let last=null;
   for(let k=start;k<=end && s.lines[k].page===p && boxes.length<32;k++){
     const line=s.lines[k];
     if(line!==last){ boxes.push(line.box); last=line; }
   }
-  return {page:p,end:s.lines[end].page,boxes,empty:i===j,
-    before:s.excerpt(Math.max(0,i-22),i).slice(-46)+(s.spaced.has(i)?' ':''),
-    after:(s.spaced.has(j)?' ':'')+s.excerpt(j,Math.min(s.words.length,j+22)).slice(0,46)};
+  return {page:p,end:lastLine.page,boxes,...context};
+}
+// A value can move into an empty cell without changing the flattened text.
+// When the tokens agree throughout the interval, their pairing is known.
+// Report the first changed address per table pair, without inferring a cause.
+function checkCellPositions(a,b,x,X,y,add){
+  const flagged=new Set();
+  for(let i=x;i<X;){
+    const k=y+i-x,one=a.lines[i],two=b.lines[k],left=one.cell,right=two.cell;
+    let j=i+1;
+    while(j<X&&a.lines[j]===one&&b.lines[y+j-x]===two)j++;
+    if(left?.row!==right?.row||left?.column!==right?.column){
+      const pair=(left?.table??0)+'/'+(right?.table??0);
+      if(!flagged.has(pair)){
+        add({kind:'warning',reason:'word_cell',left:locations(a,i,j),right:locations(b,k,y+j-x)});
+        flagged.add(pair);
+      }
+    }
+    i=j;
+  }
 }
 function findAll(s,needle,max=110) {
   const results=[];
@@ -146,10 +180,23 @@ function findAll(s,needle,max=110) {
     const pos=s.text.indexOf(needle,from);
     if(pos<0) break;
     const i=s.at(pos),j=s.at(pos+needle.length-1)+1;
-    results.push({i,j,loc:locations(s,i,j),pos,wide:s.spansGap(pos,pos+needle.length)});
+    results.push({i,j,loc:locations(s,i,j,pos,pos+needle.length),pos,wide:s.spansGap(pos,pos+needle.length)});
     from=pos+1;
   }
   return results;
+}
+// Supplemental Word parts do not enter the body diff or satisfy a required
+// body term. Scan each independently for names in anonymous mode.
+function extraMatches(doc,needle,limit){
+  const hits=[];
+  for(const [index,{part,text}] of (doc.extras??[]).entries()){
+    if(hits.length>=limit)break;
+    const value=compact(text),pos=value.indexOf(needle);
+    if(pos<0)continue;
+    hits.push({loc:{part,extra:index+1,before:value.slice(Math.max(0,pos-22),pos),
+      after:value.slice(pos+needle.length,pos+needle.length+22)}});
+  }
+  return hits;
 }
 function interval(s,start,end) {
   function candidates(key){
@@ -185,6 +232,10 @@ export function validateRule(rule,docs) {
   if(rule.empty_author && rule.checkMetadata===false)throw new Error('要求作者为空时必须启用属性检查。');
   for(const key of ['fields','regions','pageRanges','require_blind','forbid_normal','forbid_blind'])
     if(key in rule && !Array.isArray(rule[key]))throw new Error('规则中的列表请使用数组。');
+  if(rule.pageRanges&&docs.some(d=>d.format==='docx') ||
+     docs[1].format==='docx'&&rule.require_blind?.some(t=>t?.page!==undefined) ||
+     rule.fields?.some(f=>f?.page!==undefined&&(docs[0].format==='docx'||f.keep&&docs[1].format==='docx')))
+    throw new Error('Word 没有固定页码，请使用全文或共同起止句，并移除针对 Word 的页码条件。');
   const validTerm=t=>typeof t==='string' && compact(t).length>0 && t.length<=180;
   for(const key of ['require_blind','forbid_normal','forbid_blind']){
     const entries=rule[key]??[];
@@ -216,6 +267,7 @@ export function validateRule(rule,docs) {
   }
 }
 const metaLabels={Author:'作者',Title:'标题',Subject:'主题',Keywords:'关键词',Creator:'创作工具',Producer:'生成器',
+  Description:'说明',Category:'类别',LastModifiedBy:'最后修改者',CommentAuthor:'批注作者',RevisionAuthor:'修订者',
   'dc:creator':'XMP 作者','dc:title':'XMP 标题','dc:description':'XMP 描述','pdf:keywords':'XMP 关键词'};
 export function compareDocs(normal,blind,rule={}) {
   const docs=[normal,blind]; validateRule(rule,docs);
@@ -235,7 +287,8 @@ export function compareDocs(normal,blind,rule={}) {
   // Extra assertions for template authors. These are scoped to the specified
   // output only. A blind-only placeholder need not occur in the normal PDF.
   if(rule.require_blind?.length || rule.forbid_blind?.length || rule.forbid_normal?.length){
-    const perPage=docs.map(d=>d.pages.map(p=>compact(p.lines.map(l=>l.text).join(''))));
+    const perPage=docs.map(d=>d.format==='docx'?d.paragraphs.map(p=>compact(p.text)):
+      d.pages.map(p=>compact(p.lines.map(l=>l.text).join(''))));
     for(const e of rule.require_blind??[]){
       const key=compact(typeof e==='string'?e:e.text),page=e.page;
       if(!perPage[1].some((line,i)=>(!page||page===i+1)&&line.includes(key)))
@@ -245,8 +298,10 @@ export function compareDocs(normal,blind,rule={}) {
       for(const term of terms??[]){
         const key=compact(term);
         perPage[n].forEach((line,i)=>{
-          if(line.includes(key))add({kind:'unexpected',side,page:i+1,
-            [n?'right':'left']:{page:i+1,end:i+1,boxes:[]}});
+          if(!line.includes(key))return;
+          const word=docs[n].format==='docx';
+          const loc=word?{paragraph:i+1,end:i+1,cell:docs[n].paragraphs[i].cell}:{page:i+1,end:i+1,boxes:[]};
+          add({kind:'unexpected',side,page:loc.page,[n?'right':'left']:loc});
         });
       }
     }
@@ -264,12 +319,13 @@ export function compareDocs(normal,blind,rule={}) {
       }
       return hits;
     });
+    if(!f.keep)for(const n of [0,1])matches[n].push(...extraMatches(docs[n],key,110-matches[n].length));
     const ambiguous=matches.map(hits=>hits.some(h=>h.wide&&(!f.page||h.loc.page===f.page)));
     for(const n of [0,1]) {
       const flagged=new Set();
-      for(const h of matches[n])if(h.wide && !flagged.has(h.loc.page)){
-        flagged.add(h.loc.page);
-        add({kind:'warning',reason:'wide_gap',side:n?'blind':'normal',page:h.loc.page,
+      for(const h of matches[n])if(h.wide && !flagged.has(coordinate(h.loc))){
+        flagged.add(coordinate(h.loc));
+        add({kind:'warning',reason:h.loc.paragraph?'word_gap':'wide_gap',side:n?'blind':'normal',page:h.loc.page,
           [n?'right':'left']:h.loc});
       }
       matches[n]=matches[n].filter(h=>!h.wide);
@@ -287,13 +343,13 @@ export function compareDocs(normal,blind,rule={}) {
   if(metadata) {
     for(const {key,text} of blind.meta??[]) {
       const hits=fields.filter(f=>!f.keep && compact(text).includes(compact(f.value)));
-      if(hits.length || (['Author','dc:creator'].includes(key)&&text.trim()))
+      if(hits.length || (['Author','dc:creator','LastModifiedBy','CommentAuthor','RevisionAuthor'].includes(key)&&text.trim()))
         add({kind:'author',field:metaLabels[key]||'属性',value:text.slice(0,160),matched:!!hits.length,side:'blind'});
     }
   }
   for(let n=0;n<2;n++){
     const side=n?'blind':'normal';
-    for(const p of docs[n].pages) {
+    for(const p of docs[n].pages??[]) {
       if(p.status && p.status!=='blank') add({kind:'no_text',side,page:p.number,reason:p.status,
         [n?'right':'left']:{page:p.number,end:p.number,boxes:[]}});
     }
@@ -313,7 +369,9 @@ export function compareDocs(normal,blind,rule={}) {
     }
     const [[x,X],[y,Y]]=ranges;
     const changes=align(a.words.slice(x,X),b.words.slice(y,Y));
-    regions.push({pages:body.map((s,n)=>[s.lines[ranges[n][0]].page,s.lines[ranges[n][1]-1].page]),
+    if(!changes.length&&docs.every(d=>d.format==='docx'))checkCellPositions(a,b,x,X,y,add);
+    const spans=body.map((s,n)=>[coordinate(s.lines[ranges[n][0]]),coordinate(s.lines[ranges[n][1]-1])]);
+    regions.push({pages:spans.map((v,n)=>docs[n].format==='docx'?null:v),ranges:spans,
       lengths:[X-x,Y-y],changes:changes.length});
     for(const c of changes){
       const i=x+c.i,j=x+c.j,k=y+c.k,l=y+c.l;
@@ -329,7 +387,8 @@ export function compareDocs(normal,blind,rule={}) {
   }
   if(overflow) issues.unshift({kind:'warning',reason:'overflow'});
   issues.forEach((i,n)=>{i.id=n;});
-  const stats=docs.map((d,n)=>({pages:d.pages.length,blank:d.pages.filter(p=>p.status==='blank').map(p=>p.number),
+  const stats=docs.map((d,n)=>({format:d.format??'pdf',pages:d.pages?.length??null,paragraphs:d.paragraphs?.length??null,
+    tables:d.tables??null,blank:(d.pages??[]).filter(p=>p.status==='blank').map(p=>p.number),
     excluded:[...omitted[n]].map(l=>({page:l.page,text:l.text})),tokens:body[n].words.length}));
   return {issues,stats,regions,terms:fields.filter(f=>!f.keep).length,
     purpose,metadata,scope:rule.pageRanges?'pages':rule.regions?.length?'markers':'full'};
@@ -343,13 +402,28 @@ export function counts(result) {
   return {items:result.issues.length,byKind,gaps:result.issues.filter(isGap).length};
 }
 // This is an allow-list. Never serialize the internal result or rule to a file.
+function wordLocation(loc,side){
+  if(['header','footer','footnote','endnote','comment'].includes(loc?.part))
+    return {[side+'Part']:loc.part};
+  if(!Number.isInteger(loc?.paragraph))return {};
+  const values={[side+'Paragraphs']:[loc.paragraph,loc.end]};
+  if(loc.cell){
+    const {table,row,column}=loc.cell;
+    if([table,row,column].every(n=>Number.isSafeInteger(n)&&n>0))values[side+'Cell']=[table,row,column];
+  }
+  return values;
+}
 export function sanitized(result,decisions={}) {
-  return {format:'duigao/1',purpose:result.purpose,scope:result.scope,pages:result.stats.map(s=>s.pages),
+  const word=result.stats.some(s=>s.format==='docx');
+  return {format:word?'duigao/2':'duigao/1',purpose:result.purpose,scope:result.scope,pages:result.stats.map(s=>s.pages),
+    ...(word?{formats:result.stats.map(s=>s.format),paragraphs:result.stats.map(s=>s.paragraphs),
+      tables:result.stats.map(s=>s.tables)}:{}),
     blankPages:result.stats.map(s=>s.blank),ignoredLines:result.stats.map(s=>s.excluded.length),
     keywords:result.terms,metadata:result.metadata,...counts(result),
     entries:result.issues.map(i=>({number:i.id+1,type:i.kind,operation:i.op||undefined,
       cue:['number','unit','symbol'].includes(i.cue)?i.cue:undefined,
-      normal:i.left?[i.left.page,i.left.end]:null,anonymous:i.right?[i.right.page,i.right.end]:null,
+      normal:i.left?.page?[i.left.page,i.left.end]:null,anonymous:i.right?.page?[i.right.page,i.right.end]:null,
+      ...wordLocation(i.left,'normal'),...wordLocation(i.right,'anonymous'),
       expectedPage:i.expectedPage,side:['normal','blind'].includes(i.side)?i.side:undefined,
       detail:i.reason||undefined,incomplete:isGap(i),decision:['accept','fix'].includes(decisions[i.id])?decisions[i.id]:'pending'}))};
 }

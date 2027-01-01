@@ -7,7 +7,8 @@ if(action==='version'){
   const {version}=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));
   process.stdout.write(version+'\n');
 }else if(action==='invalid'||action==='help'){
-  console.log('node scripts/cli.mjs [--revision] A.pdf B.pdf [rules.json]\n'+
+  console.log('node scripts/cli.mjs [--revision] A B [rules.json]\n'+
+    'A and B can each be .pdf or .docx. Page ranges require two PDFs.\n'+
     'node scripts/cli.mjs --version\n'+
     'Default: anonymous review. --revision: text and required terms only.\n'+
     '0 no review items, 1 review items, 2 invalid or incomplete check');
@@ -22,7 +23,7 @@ if(action==='version'){
     process.stdout.write(JSON.stringify(result,null,2)+'\n');
     process.exitCode=result.gaps?2:result.items?1:0;
   }catch{
-    process.stderr.write('Unable to complete the local check. Verify PDF inputs, page limits, review mode and JSON rules.\n');
+    process.stderr.write('Unable to complete the local check. Verify PDF / DOCX inputs, ranges, review mode and JSON rules.\n');
     process.exitCode=2;
   }
 }

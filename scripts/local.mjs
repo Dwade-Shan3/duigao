@@ -2,16 +2,25 @@ import fs from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import path from 'node:path';
 import {resources,vendor} from './vendor.mjs';
-import {parseBytes,limits} from '../src/reader.mjs';
+import {parseManuscript,manuscriptFormat,limits} from '../src/reader.mjs';
 import {compareDocs} from '../src/check.mjs';
 
-const pdfjs=await import(pathToFileURL(path.join(vendor,'legacy/build/pdf.mjs')));
-const assets=resources();
+const libraries={};
+async function library(format){
+  if(format==='docx'){
+    const {ZipReader,Uint8ArrayReader}=await import('@zip.js/zip.js/index-native.min.js');
+    const {parser}=await import('sax');
+    return {ZipReader,Uint8ArrayReader,parser};
+  }
+  return {pdfjs:await import(pathToFileURL(path.join(vendor,'legacy/build/pdf.mjs'))),assets:resources()};
+}
 export async function readLocal(f) {
   const meta=fs.statSync(f);
-  if(!meta.isFile()||meta.size>limits.bytes)throw new Error('Expected a PDF file under 48 MB');
+  if(!meta.isFile()||meta.size>limits.bytes)throw new Error('Expected a PDF or DOCX file under 48 MB');
+  const format=manuscriptFormat(f);
   const input=new Uint8Array(fs.readFileSync(f));
-  const {task,data}=await parseBytes(pdfjs,assets,input);
+  const lib=await (libraries[format]??=library(format));
+  const {task,data}=await parseManuscript(format,lib,input);
   await task.destroy();
   return data;
 }

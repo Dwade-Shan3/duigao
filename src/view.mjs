@@ -4,9 +4,17 @@ import {sentenceContext} from './cues.mjs';
 const cut=(t,n=48)=>!t?'':t.length<=n?t:t.slice(0,n)+'…';
 const cueName={number:'涉及数字',unit:'单位待核',symbol:'符号待核'};
 const gapNames={wide_gap:'核对词跨过大段空白',metadata:'文档属性未读取',vertical:'有旋转文字',frequent:'匹配过多',no_terms:'未设置隐名词',
+  word_gap:'核对词跨段或跨单元格',word_cell:'相同文字的表格位置有变化',word_revisions:'Word 含修订记录',word_objects:'有图片、公式或嵌入内容',
+  word_notes:'脚注或尾注需复核',word_margins:'页眉或页脚需复核',word_comments:'Word 含批注',word_hidden:'Word 含隐藏文字',
   overflow:'提示数量超出限制',error:'本页解析失败',encoding:'文字可能乱码',unreadable:'页面没有可提取的文字',
   sparse_image:'页面文字很少且有图片',markers:'起止句无法唯一定位',empty:'选定范围未读到正文'};
-const locText=p=>p?String(p.page)+(p.end>p.page?'–'+p.end:''):'';
+function locText(p,detail=false){
+  if(p.part)return partLabels[p.part];
+  const n=coordinate(p);
+  const range=String(n)+(p.end>n?'–'+p.end:'');
+  if(!p.paragraph)return range+' 页';
+  return range+' 段'+(detail&&p.cell?' · '+cellLabel(p.cell):'');
+}
 function description(i) {
   const [a,b]=labels;
   switch(i.kind){
@@ -26,18 +34,18 @@ function description(i) {
   }
 }
 function placement(i) {
-  if(i.left||i.right)return [i.left?labels[0]+' '+locText(i.left)+' 页':'',i.right?labels[1]+' '+locText(i.right)+' 页':''].filter(Boolean).join(' / ');
+  if(i.left||i.right)return [i.left?labels[0]+' '+locText(i.left):'',i.right?labels[1]+' '+locText(i.right):''].filter(Boolean).join(' / ');
   if(i.kind==='author')return labels[1]+' / 文件属性';
   return i.side?labels[i.side==='normal'?0:1]:'需人工核对';
 }
 const statusText=d=>({accept:'符合预期',fix:'需要修改'})[d]||'待复核';
 function newRevision(){
   const m=modal('更换'+labels[1]+'并复查');
-  modalText(m,'保留'+labels[0]+'、核对词和正文范围。请选择重新导出的 B 稿。'+(mode==='pages'?'若页码发生变化，请先返回调整范围。':''),
+  modalText(m,'保留'+labels[0]+'、核对词和正文范围。'+(mode==='pages'?'当前按页码对照，请选 PDF。改用 Word 需先调整范围。':'可选择新的 Word（.docx）或 PDF 作为 B 稿。'),
     '成功替换后会清除已有标记。需要保留清单时，请先关闭此窗口并导出。');
   const input=el('input','revision-input'),msg=el('p','error');
   msg.hidden=true;msg.setAttribute('role','alert');
-  input.type='file';input.accept='.pdf,application/pdf';input.setAttribute('aria-label','选择新的'+labels[1]);
+  input.type='file';input.accept=mode==='pages'?'.pdf,application/pdf':$('file1').accept;input.setAttribute('aria-label','选择新的'+labels[1]);
   const b=control('沿用设置重新核对','primary',()=>{
     const f=input.files[0];
     if(!f||b.disabled)return;
@@ -46,19 +54,23 @@ function newRevision(){
   b.disabled=true;
   input.onchange=()=>{
     const f=input.files[0];
-    b.disabled=!f||!f.size||f.size>limits.bytes||!/\.pdf$/iu.test(f.name);
+    const problem=fileProblem(f)||(mode==='pages'&&isWordFile(f)?'按页码时请选择 PDF。使用 Word 前请先调整范围。':'');
+    b.disabled=!!problem;
     msg.hidden=!f||!b.disabled;
-    msg.textContent=msg.hidden?'':'请选择非空且不超过 48 MB 的 PDF 文件。';
+    msg.textContent=msg.hidden?'':problem;
   };
   m.append(input,msg,b);
 }
 function renderWorkspace(previous=null){
+  $('caution').textContent=hasWord()?'Word 从第一个非空段落开始计数，表内文字也计入段号。可复制原句，在 Word 中按 Ctrl+F 查找。'+
+    (files.every(isWordFile)?'':'PDF 按实际页序定位。')+'虚线指向增删位置附近的文字。':
+    '页码按 PDF 实际页序从 1 计。彩色标注指向原文所在行，虚线标出增删位置附近的文字。请以原件为准。';
   $('pairName').textContent=(example?'虚构样例　':'')+files.map(f=>f.name).join('　与　');
   $('pairName').title=$('pairName').textContent;
   const old=$('rerun');old?.remove();
   const again=example&&files[1].name.startsWith('修订');
   const btn=control(again?'查看原示例':'复查修订稿','quiet',example?
-    ()=>sample(!again,again?null:counts(result)):newRevision,'flip');
+    ()=>sample(example,!again,again?null:counts(result)):newRevision,'flip');
   btn.id='rerun';$('coverage').before(btn);
   if(previous){
     const before=previous,now=counts(result),summary=$('rerunSummary');
@@ -152,7 +164,7 @@ function chooseIssue(n){
 }
 function snippet(name,loc,word,emptyMessage){
   const block=el('div','snippet');
-  block.append(el('small','',name+(loc?'　第 '+locText(loc)+' 页':'')));
+  block.append(el('small','',name+(loc?(loc.part?'　':'　第 ')+locText(loc,true):'')));
   const q=el('p','quote');
   const context=sentenceContext(loc,word);
   if(context.before)q.append(el('span','',context.before));
@@ -172,9 +184,9 @@ function showDetail(i){
     const grid=el('div','snippets');
     grid.append(snippet(labels[0],i.left,i.old,'〔此处未出现〕'),snippet(labels[1],i.right,i.new,'〔此处未出现〕'));
     panel.append(grid);
-    if(i.uncertain)note('变化范围较大，两端按区间提示。请逐页对照，不能由此判断只有一处改动。');
+    if(i.uncertain)note('变化范围较大，两端按区间提示。请对照整段内容，不能由此判断只有一处改动。');
     else if(i.expected)note('删除了指定的隐名词，可能符合匿名要求。请确认周围的正文完整。');
-    else if(i.op!=='replace')note('没有对应文字的一侧标出相邻位置。若此处恰好换页，请连同前后页核对。');
+    else if(i.op!=='replace')note('没有对应文字的一侧标出相邻位置。请连同前后文核对。');
   }else if(i.kind==='identity'||i.kind==='keep_missing'){
     const grid=el('div','snippets');
     grid.append(snippet(labels[0],i.left,i.left?i.value:'','未匹配'),snippet(labels[1],i.right,i.right?i.value:'','未匹配'));
@@ -182,13 +194,21 @@ function showDetail(i){
     note(i.kind==='identity'?'请核对是否为本人信息、同名引用或模板示例。相同文字可能跨行、跨页出现。':'词语可能已删除，也可能受文字提取方式影响，请检查原件。');
   }else if(i.kind==='author'){
     panel.append(el('p','quote',i.field+'　'+i.value));
-    note('这是 PDF 文件属性，和页面可见文字分开保存。请在源文档或导出设置中核实，修改后重新导出。下方仅显示封面，属性没有对应页码。');
+    note('这是文件属性或署名信息，和正文分开保存。请在源文档中核实，修改后重新保存。属性没有对应的正文位置。');
   }else if(i.kind==='normal_missing'){
     note('请确认稿件是否放反、关键词是否写对，以及原稿中是否为图片文字。找不到原词时，不能由本项确认隐名是否成功。');
   }else{
     const info={
-      markers:'请换用在两稿中都只出现一次、顺序一致的起句和止句，或调整为页码范围。该区间未完成正文对照。',
-      empty:'选定范围内没有足够的可读文字，本次无法对照正文。请检查页码和文件是否为扫描件。',
+      markers:'请换用在两稿中都只出现一次、顺序一致的起句和止句，或改为全文。该区间未完成正文对照。',
+      empty:'选定范围内没有足够的可读文字，本次无法对照正文。请检查文稿是否为空、扫描件或仅有图形。',
+      word_gap:'该词分散在不同段落或单元格，无法据此判断文字是否连续。请核实原件。',
+      word_cell:'这段文字按顺序读取时相同，但所在的行、列或表格范围变了。请核实数值对应的行列标题。每对表格只提示第一处位置变化。',
+      word_revisions:'正文读取常见的插入和移入文字，跳过删除和移出文字。修订历史、段落合并与表格修订请在 Word 中另查。',
+      word_objects:'图片、公式、文本框、特殊符号或嵌入对象未进入正文对照。请回到 Word 核实相关内容。',
+      word_notes:'脚注和尾注没有进入正文对照，内容及编号请在 Word 中核实。',
+      word_margins:'Word 页眉和页脚未参与正文对照，请在原件中检查各节的内容。',
+      word_comments:'批注未参与正文对照。请在 Word 中复核批注内容、署名和已解决的讨论。',
+      word_hidden:'检测到隐藏文字。请在 Word 中查看隐藏内容，核实后再提交。',
       unreadable:'该页有图形或其他绘制内容，但没有可提取的文字。请放大原页检查图片、签名和文字。',
       sparse_image:'该页含图片，可读文字较少，可能只读到页眉或页码。请放大原页查看签名、扫描正文或图中姓名。图片没有经过文字识别。',
       encoding:'读取时发现替代字符。原文可能存在编码问题，关键位置需手动确认。',
@@ -200,7 +220,7 @@ function showDetail(i){
       frequent:'有核对词匹配超过 100 次，列表没有逐一显示。请换成更具体的词。',
       overflow:'已有 700 条提示，仅展示部分结果。请按章或页码缩小范围后重新核对。',
     };
-    panel.append(el('p','',(i.missing?'涉及'+i.missing.map(k=>labels[k==='normal'?0:1]).join('和')+'。':'')+(info[i.reason]||'请查阅 PDF 原件。')));
+    panel.append(el('p','',(i.missing?'涉及'+i.missing.map(k=>labels[k==='normal'?0:1]).join('和')+'。':'')+(info[i.reason]||'请查阅文稿原件。')));
   }
 }
 function marking(key){
@@ -252,6 +272,7 @@ function showPreviews(i){
   host.replaceChildren();
   for(const side of [0,1]){
     const loc=side?i?.right:i?.left;
+    if(sources[side].data.format==='docx'){wordPreview(host,side,loc);continue;}
     const max=sources[side].pdf.numPages;
     let n=Math.min(max,loc?.page||i?.page||1);
     const pane=el('section','pdfpane'),nav=el('div','pdfnav'),toolbar=el('div','pager');
@@ -259,7 +280,7 @@ function showPreviews(i){
     function show(){
       pages.textContent=n+' / '+max;
       prev.disabled=n<=1;next.disabled=n>=max;
-      name.textContent=labels[side]+(loc&&n!==loc.page?'　浏览中':'');
+      name.textContent=labels[side]+(loc&&n!==loc.page?'　浏览中':hasWord()?' · PDF':'');
       paint(surface,side,n,loc);
     }
     const prev=control(labels[side]+'上一页','square',()=>{n=Math.max(1,n-1);show();},'left',true);
@@ -281,36 +302,57 @@ $('coverage').onclick=()=>{
     '“数字与单位”包含阿拉伯数字的改动，也会提示部分单位和比较符号的变化。此筛选不能核实数据含义或覆盖所有计量表达。',
     '正文忽略空白和换行差异，合并部分连写字符。图片、批注和附件未自动检查。');
   if(!result.regions.length)modalText(m,'没有完成任何正文区间比较，请查看清单中的原因。');
-  for(const r of result.regions)modalText(m,labels[0]+'第 '+r.pages[0].join('–')+' 页与'+labels[1]+'第 '+r.pages[1].join('–')+' 页进行了文字对照，发现 '+r.changes+' 处差异。');
+  for(const r of result.regions){
+    const ranges=r.ranges.map(([a,b],n)=>labels[n]+'第 '+(a===b?a:a+'–'+b)+(result.stats[n].format==='docx'?' 段':' 页'));
+    modalText(m,ranges.join('与')+'进行了文字对照，发现 '+r.changes+' 处差异。');
+  }
   result.stats.forEach((s,n)=>{
+    if(s.format==='docx'){
+      modalText(m,'#'+labels[n]+'　Word · '+s.paragraphs+' 个非空段落 · '+s.tables+' 张表格',
+        '段号从 1 开始，包含表内非空段落。表号按读取顺序排列，合并单元格按起始列标注。Word 预览显示提取文字，不还原分页和版式。');
+      return;
+    }
     modalText(m,'#'+labels[n]+'　'+s.pages+' 页','未发现文字或绘制内容的页码为 '+(s.blank.join('、')||'无')+'。');
     const d=el('details'),sum=el('summary','','正文中忽略的页边行（'+s.excluded.length+'）');
     d.append(sum);
     for(const row of s.excluded)d.append(el('p','','第 '+row.page+' 页　'+row.text));
     m.append(d);
   });
-  modalText(m,'#留意比较边界','页码从封面开始按 PDF 实际顺序计算。疑似页边行仅从正文比较中排除。若列表误含正文，请返回“更多选项”关闭页边过滤后重试。');
+  if(hasWord())modalText(m,'#Word 核对边界','页眉、页脚、脚注、尾注与批注未纳入正文对照。'+
+    (isAnon()?'可提取的上述内容会补查隐名词。':'')+'请在原件中另查修订、自动编号、公式、文本框与隐藏内容。');
+  if(files.some(f=>!isWordFile(f)))modalText(m,'#PDF 核对边界','页码从封面开始按 PDF 实际顺序计算。疑似页边行仅从正文比较中排除。若列表误含正文，请返回“更多选项”关闭页边过滤后重试。');
 };
 function saveText(name,type,text){
   const url=URL.createObjectURL(new Blob([text],{type}));
   const a=el('a');a.href=url;a.download=name;
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
 }
+function fixSummary(out){
+  return out.formats?.[1]==='docx'?summarizeWordFixes(out.entries,out.paragraphs[1]):summarizeFixes(out.entries);
+}
 function checklist(out){
   const span=p=>!p?'—':p[0]===p[1]?String(p[0]):p.join('–');
-  return ['对稿 0.3.0-dev.1　'+(isAnon()?'匿名送审':'日常修订')+'复核清单',
-    labels[0]+' '+out.pages[0]+' 页，'+labels[1]+' '+out.pages[1]+' 页。范围为'+({markers:'起止句之间',full:'全文',pages:'指定页码'})[out.scope]+'。',
+  function position(entry,side){
+    const part=entry[side+'Part'],range=entry[side+'Paragraphs'],cell=entry[side+'Cell'];
+    if(part)return partLabels[part];
+    if(range)return span(range)+' 段'+(cell?'（表 '+cell[0]+' 第 '+cell[1]+' 行第 '+cell[2]+' 列）':'');
+    return span(entry[side])+(entry[side]&&out.formats?' 页':'');
+  }
+  const amounts=labels.map((name,n)=>name+' '+(out.formats?.[n]==='docx'?'Word '+out.paragraphs[n]+' 段':out.pages[n]+' 页'));
+  const unit=out.formats?'位置':'页码';
+  return ['对稿 '+bundle.version+'　'+(isAnon()?'匿名送审':'日常修订')+'复核清单',
+    amounts.join('，')+'。范围为'+({markers:'起止句之间',full:'全文',pages:'指定页码'})[out.scope]+'。',
     isAnon()?'隐名词 '+out.keywords+' 个。文档属性检查'+(out.metadata?'开启':'关闭')+'。':'未检查身份信息或文件属性。',
-    '共 '+out.items+' 项提示，涉及覆盖限制 '+out.gaps+' 项。'+summarizeFixes(out.entries),
-    '页码按 PDF 实际页序。请另查图片、附件及批注。本清单仅供人工复核。','',
-    '编号　提示　'+labels[0]+'页码　'+labels[1]+'页码　标记',
+    '共 '+out.items+' 项提示，涉及覆盖限制 '+out.gaps+' 项。'+fixSummary(out),
+    (out.formats?'Word 按非空段落编号，含表格。PDF 按实际页序。':'页码按 PDF 实际页序。')+'请另查图片、附件及批注。本清单仅供人工复核。','',
+    '编号　提示　'+labels[0]+unit+'　'+labels[1]+unit+'　标记',
     ...out.entries.map(e=>[e.number,(cueName[e.cue]||kinds[e.type])+(e.operation?'（'+({insert:'新增',delete:'删除',replace:'改写'})[e.operation]+'）':'')+(e.detail?'（'+gapNames[e.detail]+'）':''),
-      span(e.normal),span(e.anonymous),statusText(e.decision)].join('　'))].join('\r\n');
+      position(e,'normal'),position(e,'anonymous'),statusText(e.decision)].join('　'))].join('\r\n');
 }
 $('export').onclick=()=>{
   const out=sanitized(result,decisions),m=modal('导出本地复核清单');
-  modalText(m,'共 '+out.items+' 项，已标记 '+Object.keys(decisions).length+' 项。'+summarizeFixes(out.entries),
-    '清单包含类型、页码、数量和你的标记，不含文件名、隐名词、正文或图片。仍可能反映稿件结构，请自行保管。');
+  modalText(m,'共 '+out.items+' 项，已标记 '+Object.keys(decisions).length+' 项。'+fixSummary(out),
+    '清单包含类型、位置、数量和你的标记，不含文件名、隐名词、正文或图片。仍可能反映稿件结构，请自行保管。');
   m.append(control('下载文本清单','primary',()=>saveText('对稿-复核清单.txt','text/plain;charset=utf-8','\uFEFF'+checklist(out)),'download'),
     control('下载 JSON','secondary',()=>saveText('duigao-review.json','application/json',JSON.stringify(out,null,2)),'download'));
 };

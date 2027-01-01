@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<title>对稿 · 两份 PDF 的修订与送审核对</title>
+<title>对稿 · Word 与 PDF 的修订与送审核对</title>
 <link rel="icon" href="data:,">
 <style>__CSS__</style>
 </head>
@@ -32,7 +32,7 @@
 <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6V4h7l2 3h9v13H3zm0 5h18"/></symbol>
 </defs></svg>
 <header class="topbar">
- <div class="brand"><svg aria-hidden="true"><use href="#i-logo"/></svg><b>对稿</b><span class="brand-note" id="brandNote">PDF 文稿核对</span></div>
+ <div class="brand"><svg aria-hidden="true"><use href="#i-logo"/></svg><b>对稿</b><span class="brand-note" id="brandNote">文稿核对</span></div>
  <nav><span class="local"><svg class="icon"><use href="#i-lock"/></svg>仅在本机处理</span>
  <button id="help" class="quiet"><svg class="icon"><use href="#i-help"/></svg>使用说明</button>
  <button id="reset" class="quiet" hidden>清空</button></nav>
@@ -47,24 +47,27 @@
  </div>
  <div class="intro">
   <div><h1 id="setupTitle">改完这一版，哪里变了？</h1>
-  <p id="setupText">对照两份 PDF，定位改动的数字、单位和漏句，回到两份原页复核。</p></div>
-  <button id="demo" class="sample"><svg class="icon"><use href="#i-view"/></svg>用示例试一遍</button>
+  <p id="setupText">对照 Word 和 PDF，核对数字、单位和漏句。两种格式可以混用。</p></div>
+  <div class="samples" role="group" aria-label="用示例试一遍">
+   <button id="wordDemo" class="sample"><svg class="icon"><use href="#i-doc"/></svg>Word 示例</button>
+   <button id="demo" class="sample"><svg class="icon"><use href="#i-view"/></svg>PDF 示例</button>
+  </div>
  </div>
  <div class="sheets">
   <label class="sheet" id="slot0" for="file0">
    <span class="sheet-id">A</span>
-   <span class="sheet-body"><span class="sheet-title">普通稿</span><span class="file-name">选择或拖入原始 PDF</span>
+   <span class="sheet-body"><span class="sheet-title">原稿</span><span class="file-name">拖入 Word（.docx）或 PDF</span>
     <span class="select"><svg class="icon"><use href="#i-folder"/></svg><span>选择文件</span></span></span>
    <span class="paper" aria-hidden="true"><span>学位论文</span><i></i><i></i><i></i><em>作者</em><i></i></span>
-   <input id="file0" type="file" accept=".pdf,application/pdf" aria-label="选择普通稿">
+   <input id="file0" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-label="选择原稿">
   </label>
   <button class="swap" id="swap" title="交换两份文件和页码范围" aria-label="交换普通稿和匿名稿" disabled><svg class="icon"><use href="#i-change"/></svg></button>
   <label class="sheet anon" id="slot1" for="file1">
    <span class="sheet-id">B</span>
-   <span class="sheet-body"><span class="sheet-title">匿名稿</span><span class="file-name">选择或拖入送审 PDF</span>
+   <span class="sheet-body"><span class="sheet-title">修订稿</span><span class="file-name">拖入 Word（.docx）或 PDF</span>
     <span class="select"><svg class="icon"><use href="#i-folder"/></svg><span>选择文件</span></span></span>
    <span class="paper" aria-hidden="true"><span>学位论文</span><i></i><i></i><i></i><em>匿名</em><i></i></span>
-   <input id="file1" type="file" accept=".pdf,application/pdf" aria-label="选择匿名稿">
+   <input id="file1" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-label="选择修订稿">
   </label>
  </div>
  <div id="exampleHint" class="notice" hidden>当前是虚构样稿。切换到自己的文件前，请先清空示例。</div>
@@ -94,20 +97,20 @@
    </div>
    <p class="dim" id="scopeHelp">全文包含封面和致谢。隐名词始终查整份匿名稿，包括页眉页脚。</p>
    <div id="optionFields" hidden>
-     <label><input type="checkbox" id="trim" checked>正文对照时忽略疑似重复页眉、页脚和页码</label>
+     <label id="trimField"><input type="checkbox" id="trim" checked>正文对照时忽略 PDF 中疑似重复的页眉、页脚和页码</label>
      <label id="metadataField"><input type="checkbox" id="meta" checked>检查匿名稿的作者属性与常见元数据中的隐名词</label>
    </div>
   </div>
   <div class="error" id="problem" role="alert" hidden></div>
   <div class="actions">
-   <p class="dim">每份最多 48 MB、360 页。仅核对文字层，图片和批注需另查。</p>
+   <p class="dim">每份最多 48 MB、60 万字，PDF 最多 360 页。图片、公式及版式需另查。</p>
    <button id="run" class="primary" type="submit" disabled>开始核对<svg class="icon"><use href="#i-right"/></svg></button>
   </div>
  </form>
- <footer><span>对稿 0.3.0-dev.1　离线预览</span><button class="quiet" id="notices">开源组件</button></footer>
+ <footer><span>对稿 __VERSION__　离线版</span><button class="quiet" id="notices">开源组件</button></footer>
 </main>
 <section id="loading" class="loading" hidden aria-label="正在处理文件">
- <h2 id="progressLabel" role="status">正在读取 PDF</h2><progress id="progress" max="100"></progress><p>文件只在当前窗口中处理。</p>
+ <h2 id="progressLabel" role="status">正在读取文稿</h2><progress id="progress" max="100"></progress><p>文件只在当前窗口中处理。</p>
  <button class="secondary" id="cancel">取消核对</button>
 </section>
 <main id="workspace" hidden>

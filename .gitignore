@@ -12,6 +12,12 @@ __pycache__/
 !examples/anonymous.pdf
 !examples/revised.pdf
 *.docx
+!examples/report.docx
+!examples/edited.docx
+!examples/corrected.docx
+!examples/original.docx
+!examples/anonymous.docx
+!examples/revised.docx
 *.tex
 *.typ
 private/

@@ -1,5 +1,21 @@
+import {readDocx} from './docx.mjs';
 // The web build and the CLI share this reader. It receives bytes, never a URL.
 export const limits = Object.freeze({bytes: 48*1024*1024, pages: 360, chars: 600000});
+export function manuscriptFormat(name){
+  if(/\.docx$/iu.test(name))return 'docx';
+  if(/\.pdf$/iu.test(name))return 'pdf';
+  if(/\.(doc|docm|wps)$/iu.test(name))throw new Error('请先用 Word 或 WPS 另存为无宏的 .docx 文件，直接改后缀无效。');
+  throw new Error('请选择 PDF 或 Word（.docx）文件。');
+}
+export async function parseManuscript(format,lib,bytes,progress,register){
+  if(format==='pdf')return parseBytes(lib.pdfjs,lib.assets,bytes,progress,register);
+  if(format!=='docx')throw new Error('不支持的文件格式。');
+  const controller=new AbortController();
+  const task={async destroy(){controller.abort();}};
+  register?.(task);
+  const data=await readDocx(bytes,lib,limits,progress,controller.signal);
+  return {data,task};
+}
 export function bytesFrom64(encoded) {
   if (typeof Uint8Array.fromBase64 === 'function') return Uint8Array.fromBase64(encoded);
   const s=atob(encoded), out=new Uint8Array(s.length);
