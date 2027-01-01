@@ -3,15 +3,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self';img-src 'self' data:; base-uri 'none';form-action 'none'; connect-src 'none'">
 <meta name="referrer" content="no-referrer">
-<title>对稿 · 看一次 PDF 核对</title>
+<title>对稿 · Word 与 PDF 核对演示</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20fill%3D%22%23214cc2%22%20d%3D%22M1%205A4%204%200%200%201%205%201h12l2%204v33l-6-4H5a4%204%200%200%201-4-4Z%22%2F%3E%3Cpath%20fill%3D%22%23142c45%22%20d%3D%22M22%205l2-4h11a4%204%200%200%201%204%204v25a4%204%200%200%201-4%204h-8l-5%204Z%22%2F%3E%3Cpath%20stroke%3D%22white%22%20stroke-width%3D%222%22%20d%3D%22M6%2010h8M6%2016h8M6%2022h5m16-12h7m-7%206h7%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%2365e6c2%22%20stroke-width%3D%223%22%20d%3D%22m25%2024%203%203%207-7%22%2F%3E%3C%2Fsvg%3E">
-<meta name="description" content="看一遍如何找到数字、单位和漏句，再检查匿名稿中残留的姓名。">
-<meta property="og:title" content="对稿 · 两版 PDF 的核对演示">
+<link rel="canonical" href="https://dwade-shan3.github.io/duigao/demo/">
+<meta name="description" content="用虚构周报试一次 Word 和 PDF 混合核对。查单位、找漏句、换稿复查，再检查 Word 匿名稿。">
+<meta property="og:title" content="对稿 · Word 与 PDF 核对演示">
 <meta property="og:url" content="https://dwade-shan3.github.io/duigao/demo/">
 <meta property="og:image" content="https://dwade-shan3.github.io/duigao/demo/demo.png">
-<meta property="og:image:alt" content="对稿虚构样稿中的 48 ms 与 48 s">
+<meta property="og:image:alt" content="Word 表格第 11 段的 48 ms 在 PDF 第 3 页变成了 48 s">
 <meta property="og:type" content="website">
-<meta property="og:description" content="看一遍如何找到数字、单位和漏句，再检查匿名稿中残留的姓名。">
+<meta property="og:description" content="用虚构周报试一次 Word 和 PDF 混合核对。查单位、找漏句、换稿复查，再检查 Word 匿名稿。">
 <style>
 *{box-sizing:border-box}body{margin:0;font:16px/1.7 system-ui,"Microsoft YaHei","PingFang SC",sans-serif;color:#142c45;background:#f3f6fa}header{background:white;border-bottom:1px solid #d5dfea}
 nav,main{max-width:1190px;width:calc(100% - 72px);margin:auto}
@@ -40,18 +41,20 @@ footer{margin-top:22px;padding:18px 0 24px;justify-content:space-between;border-
 @media(max-width:520px){nav{height:60px;gap:14px}main,nav{width:calc(100% - 28px)}main{padding:22px 0 0}.brand{font-size:20px;gap:6px}.brand svg{width:29px;height:29px}nav a,.entry{font-size:14px}.entry{padding:7px 12px}h1{font-size:26px;letter-spacing:-.7px;margin:5px 0 17px}.movie.tall{aspect-ratio:9/16}.under{gap:9px;padding:8px}.buttons button{padding:5px 7px;font-size:13px}aside{padding:12px 6px}.chap button{font-size:14px;gap:6px;padding:8px 4px}.chap span{font-size:13px}.note{font-size:14px}.under>a{font-size:13px}footer{gap:10px}.eyebrow{font-size:13px}}
 @media(max-width:450px){h1 span{display:block}}
 @media(max-width:365px){.chap{grid-template-columns:1fr}.under{justify-content:center;gap:3px}}
+.intro{margin:-10px 0 22px;color:#425875;font-size:clamp(14px,1.2vw,16px);line-height:1.7}
 </style></head>
 <body><header><nav><a class="brand" href="../"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path fill="#214cc2" d="M1 5A4 4 0 0 1 5 1h12l2 4v33l-6-4H5a4 4 0 0 1-4-4Z"/><path fill="#142c45" d="M22 5l2-4h11a4 4 0 0 1 4 4v25a4 4 0 0 1-4 4h-8l-5 4Z"/><path stroke="white" stroke-width="2" d="M6 10h8M6 16h8M6 22h5m16-12h7m-7 6h7"/><path fill="none" stroke="#65e6c2" stroke-width="3" d="m25 24 3 3 7-7"/></svg>对稿</a><a href="https://github.com/Dwade-Shan3/duigao">GitHub ↗</a><a href="../" class="entry">打开对稿 →</a></nav></header>
-<main><div class="eyebrow">操作演示　 /　虚构 PDF　 /　无声字幕</div><h1>48 ms 变成了 48 s，<span>哪里改错了？</span></h1>
+<main><div class="eyebrow">对稿 0.3.0　 /　虚构样稿　 /　无声字幕</div><h1>48 ms 变成了 48 s，<span>哪里改错了？</span></h1>
+<p class="intro">横版用 Word 原稿核对提交版 PDF，竖版对照两份 Word。点章节可以直接跳到那一步。</p>
 <div class="layout"><section aria-label="视频演示">
-<div class="movie"><video playsinline controls preload="metadata" poster="demo.png" src="demo.mp4" aria-label="两份 PDF 核对演示">浏览器无法播放时，可下载下方 MP4。</video></div>
-<div class="under"><div class="buttons" role="group" aria-label="视频方向"><button aria-pressed="true">横版 40 秒</button><button aria-pressed="false">竖版 22 秒</button></div>
-<a id="save" href="demo.mp4" download="duigao-v0.2.0-demo.mp4">下载 MP4 ↓</a></div>
-<p class="note">数字没变，单位却从毫秒变成了秒。对照两份 PDF，点一下就能回到原页。</p>
+<div class="movie"><video playsinline controls preload="metadata" poster="demo.png" src="demo.mp4" aria-label="Word 与 PDF 混合核对演示">浏览器无法播放时，可下载下方 MP4。</video></div>
+<div class="under"><div class="buttons" role="group" aria-label="视频方向"><button aria-pressed="true">横版 43 秒</button><button aria-pressed="false">竖版 24 秒</button></div>
+<a id="save" href="demo.mp4" download="duigao-v0.3.0-demo.mp4">下载 MP4 ↓</a></div>
+<p class="note">Word 原稿第 11 段写着毫秒，提交版 PDF 第 3 页却写成了秒。</p>
 </section><aside><h2>跳到这一步</h2><div class="chap"></div></aside></div>
-<footer><p>处理私密稿件，建议在本机使用离线版。图片和批注仍需人工检查。</p><a href="https://github.com/Dwade-Shan3/duigao/releases/download/v0.2.0/duigao-v0.2.0-offline.zip">下载离线版 ↓</a><a href="https://github.com/Dwade-Shan3/duigao/releases/download/v0.2.0/duigao-v0.2.0-trial.zip">用三份虚构稿练习 ↓</a></footer></main>
+<footer><p>处理私密稿件，建议在本机使用离线版。图片和批注仍需人工检查。</p><a href="https://github.com/Dwade-Shan3/duigao/releases/download/v0.3.0/duigao-v0.3.0-offline.zip">下载离线版 ↓</a><a href="https://github.com/Dwade-Shan3/duigao/releases/download/v0.3.0/duigao-v0.3.0-trial.zip">下载 Word 与 PDF 试用包 ↓</a></footer></main>
 <script>
-const chapters=[[[0, "修订核对", "数字没变，单位却从毫秒变成了秒。对照两份 PDF，点一下就能回到原页。"], [3.36, "打开两稿", "A 放原稿，B 放修订稿。无需上传，也可以直接点样稿试用。"], [6.2, "选择范围", "两稿的页码可以分别填。只比较这次要核对的内容。"], [9.04, "回到原页", "原稿第 2 页和修订稿第 3 页的成功率不同。点击提示可查看上下文。"], [12.92, "核对符号", "对照原始记录，确认这次改动需要修正，就点“需要修改”。"], [16.88, "逐句核实", "回到全部提示。原稿限定了维护时段，修订稿漏掉了这一句。"], [20.76, "保存清单", "清单记录类型、页码与标记。页码也可能反映稿件结构，请自己保管。"], [24.76, "修正后复查", "在原文件里修改，再导出新的 PDF。这里只替换刚改过的那一份。"], [29.240000000000002, "匿名送审", "填入本人需要隐藏的词。即使只比较几页正文，隐名词仍会查遍匿名稿的文字层。"], [32.36, "全文与属性", "封面隐藏了作者，附录和 PDF 作者属性仍保留姓名。每个线索都需要人工确认。"], [36.480000000000004, "离线版", "用近期桌面浏览器打开对稿 HTML。图片、批注和复杂排版仍请核对原件。"]], [[0, "修订核对", "数字没变，单位却从毫秒变成了秒。对照两份 PDF，点一下就能回到原页。"], [2.84, "打开两稿", "A 放原稿，B 放修订稿。无需上传，也可以直接点样稿试用。"], [4.64, "回到原页", "原稿第 2 页和修订稿第 3 页的成功率不同。点击提示可查看上下文。"], [8.08, "核对符号", "对照原始记录，确认这次改动需要修正，就点“需要修改”。"], [11.76, "逐句核实", "回到全部提示。原稿限定了维护时段，修订稿漏掉了这一句。"], [14.96, "改后复查", "样稿从 4 项变为 0 项。结果只覆盖本次选定的文字，图片和批注还需另查。"], [18.0, "匿名送审", "查完附录，再看作者属性。下载后在本机打开，先试内置样稿。"]]];
+const chapters=[[[0, "核对单位", "Word 原稿第 11 段写着毫秒，提交版 PDF 第 3 页却写成了秒。"], [4.12, "选择文稿", "两边都能选 Word 或 PDF。这里用 Word 原稿核对导出的 PDF。"], [7.8, "限定正文", "填入两稿共有的起句和止句，只比较两句之间的文字。"], [11.36, "核对数字", "先看成功率。再点「单位待核」，左侧显示表格行列，右侧标出 PDF 原页。"], [16.72, "标记待改", "回看原始记录，确定单位应该是毫秒。点「需要修改」，方便之后找回这一项。"], [20.8, "检查漏句", "原稿限定了维护时段，修订稿漏掉了这一句。别忘了查看全部提示。"], [25.04, "导出清单", "清单保留类型、位置和标记，不抄录正文。位置仍会透露文稿结构，请妥善保管。"], [29.84, "更换修订稿", "在原文件中修改后，重新导出 PDF。复查时，沿用刚才的正文范围。"], [33.48, "复查", "在选定范围内，4 项提示降到了 0 项。图像、公式和排版仍要在原件中核实。"], [37.56, "匿名送审", "点「匿名送审」下的「Word 示例」。姓名还留在附录和作者属性里，两处都要检查。"]], [[0, "核对单位", "两份 Word 的同一格，毫秒变成了秒。"], [3.2, "选择文稿", "点「Word 示例」，用虚构周报试一次。"], [5.48, "核对数字", "点「单位待核」，回到表格里的那一行。"], [9.12, "标记待改", "逐项确认，标出需要改回的单位。"], [12.36, "检查漏句", "原稿排除了维护时段，修订稿漏掉了这句。"], [15.56, "复查", "本例从 4 项降到 0 项。图表和版式请另查。"], [19.04, "匿名送审", "用「匿名送审」检查附录和作者属性。"]]];
 const player=document.querySelector('video'),list=document.querySelector('.chap'),save=document.querySelector('#save'),note=document.querySelector('.note');
 const buttons=Array.from(document.querySelectorAll('.buttons button'));
 let mode=0;
@@ -76,7 +79,7 @@ buttons.forEach((b,n)=>b.onclick=()=>{
   const key=n?'short':'demo';
   player.closest('.movie').classList.toggle('tall',n===1);
   buttons.forEach((a,i)=>a.setAttribute('aria-pressed',String(i===mode)));
-  player.poster=key+'.png';save.href=player.src=key+'.mp4';save.download='duigao-v0.2.0-'+key+'.mp4';
+  player.setAttribute("aria-label",n?"两份 Word 核对演示":"Word 与 PDF 混合核对演示");player.poster=key+'.png';save.href=player.src=key+'.mp4';save.download='duigao-v0.3.0-'+key+'.mp4';
   player.load();build();
 });
 player.addEventListener('timeupdate',paint);
