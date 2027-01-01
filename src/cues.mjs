@@ -2,7 +2,7 @@
 // are only tagged if a quantity is adjacent in the same context.
 const digit=/[0-9０-９]/u;
 const cmp=/^[<>≤≥≠=＋+−﹣\-±≈≦≧＜＞～~×÷]/u;
-const units=/^(?:毫秒|微秒|纳秒|分钟|小时|天|周|年|秒|分|公斤|千克|毫克|微克|吨|克|千米|公里|厘米|毫米|微米|米|万元|亿元|千元|元|万|亿|美元|人民币|千瓦时|升|毫升|人次|人|次|个|组|件|台|度|页|条|套|项|户|名|例|倍|份|分贝|百分点|百分比|%|％|‰|℃|°[CF]?|℉|μ[ms]|µ[ms]|[kKMGTP]?[bB](?:it)?(?:ps|\/s)?|[kmμn]?s|[GMk]?Hz|[cdkmun]?m(?:m|[²³])?|[kmu]?g|[μmk]?l|[kMG]?W[h]?|mAh|fps|dpi|dB[m]?|min|h|mg|V|mV|kPa|Pa)(?![A-Za-z])/u;
+const units=/^(?:毫秒|微秒|纳秒|分钟|小时|天|周|年|秒|分|公斤|千克|毫克|微克|吨|克|千米|公里|厘米|毫米|微米|米|万元|亿元|千元|元|万|亿|美元|人民币|千瓦时|升|毫升|人次|人|次|个|组|件|台|度|页|条|套|项|户|名|例|倍|份|分贝|百分点|百分比|%|％|‰|℃|°[CF]?|℉|μ[ms]|µ[ms]|[KMGT]iB(?:\/s)?|[kKMGTP]?[bB](?:it)?(?:ps|\/s)?|[kmμn]?s|[GMk]?Hz|[cdkmun]?m(?:m|[²³])?|[kmu]?g|[μmk]?l|[kMG]?W[h]?|mAh|fps|dpi|dB[m]?|min|h|mg|V|mV|kPa|Pa)(?![A-Za-z])/u;
 const compactPart=t=>String(t||'').replace(/\s+/gu,'');
 function nextTo(value,location) {
   if(!location)return;

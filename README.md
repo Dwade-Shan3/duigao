@@ -66,7 +66,7 @@ node scripts/cli.mjs examples/report.pdf examples/edited.pdf examples/revision.j
 
 ## 参与改进
 
-遇到漏报或误报，可以用虚构的两三行文字[提交复现步骤](https://github.com/Dwade-Shan3/duigao/issues/new/choose)。请勿附真实论文或私密截图。想写代码，可以从[中文页码输入、待改页索引等小任务](CONTRIBUTING.md)开始。
+遇到漏报或误报，可以用虚构的两三行文字[提交复现步骤](https://github.com/Dwade-Shan3/duigao/issues/new/choose)。请勿附真实论文或私密截图。想补一个有用的边界场景，可以先看[如何贡献一条虚构用例](docs/用例贡献.md)。功能改动见[参与改进](CONTRIBUTING.md)。
 
 项目使用 AI 辅助编写代码、样稿、测试与文档。示例内容均为虚构。项目采用 [Apache-2.0](LICENSE)，PDF.js 及随附资源保留[各自许可](THIRD_PARTY.md)。
 

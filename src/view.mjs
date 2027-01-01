@@ -298,7 +298,7 @@ function saveText(name,type,text){
 }
 function checklist(out){
   const span=p=>!p?'—':p[0]===p[1]?String(p[0]):p.join('–');
-  return ['对稿 0.2.0　'+(isAnon()?'匿名送审':'日常修订')+'复核清单',
+  return ['对稿 0.3.0-dev.1　'+(isAnon()?'匿名送审':'日常修订')+'复核清单',
     labels[0]+' '+out.pages[0]+' 页，'+labels[1]+' '+out.pages[1]+' 页。范围为'+({markers:'起止句之间',full:'全文',pages:'指定页码'})[out.scope]+'。',
     isAnon()?'隐名词 '+out.keywords+' 个。文档属性检查'+(out.metadata?'开启':'关闭')+'。':'未检查身份信息或文件属性。',
     '共 '+out.items+' 项提示，涉及覆盖限制 '+out.gaps+' 项。'+summarizeFixes(out.entries),

@@ -1,6 +1,6 @@
 {
   "name": "duigao-local",
-  "version": "0.2.0",
+  "version": "0.3.0-dev.1",
   "private": true,
   "type": "module",
   "description": "Compare revised or anonymized PDFs side by side, offline.",
@@ -9,7 +9,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test tests/core.test.mjs tests/cli.test.mjs tests/revision.test.mjs tests/boundaries.test.mjs",
+    "test": "node --test tests/core.test.mjs tests/cli.test.mjs tests/revision.test.mjs tests/boundaries.test.mjs tests/features.test.mjs tests/cases.test.mjs",
     "example": "node scripts/cli.mjs examples/original.pdf examples/anonymous.pdf examples/rules.json",
     "example:revision": "node scripts/cli.mjs examples/report.pdf examples/edited.pdf examples/revision.json"
   },

@@ -85,8 +85,8 @@
     <button type="button" id="options" class="quiet" aria-expanded="false" aria-controls="optionFields">更多选项<svg class="icon"><use href="#i-down"/></svg></button>
    </div>
    <div class="inputs scopeinputs" id="pageFields" hidden>
-     <label>普通稿页码<input id="pages0" placeholder="例如 3-48，留空表示全部" maxlength="24"></label>
-     <label>匿名稿页码<input id="pages1" placeholder="例如 4-49，按实际页序填写" maxlength="24"></label>
+     <label>普通稿页码<input id="pages0" placeholder="3-48 或第３至４８页，留空为全部" maxlength="24"></label>
+     <label>匿名稿页码<input id="pages1" placeholder="4-49 或第４至４９页，按实际页序" maxlength="24"></label>
    </div>
    <div class="inputs scopeinputs" id="markerFields" hidden>
      <label>共同起句<input id="start" placeholder="两稿中唯一的完整句子" maxlength="300"></label>
@@ -104,7 +104,7 @@
    <button id="run" class="primary" type="submit" disabled>开始核对<svg class="icon"><use href="#i-right"/></svg></button>
   </div>
  </form>
- <footer><span>对稿 0.2.0　离线版</span><button class="quiet" id="notices">开源组件</button></footer>
+ <footer><span>对稿 0.3.0-dev.1　离线预览</span><button class="quiet" id="notices">开源组件</button></footer>
 </main>
 <section id="loading" class="loading" hidden aria-label="正在处理文件">
  <h2 id="progressLabel" role="status">正在读取 PDF</h2><progress id="progress" max="100"></progress><p>文件只在当前窗口中处理。</p>
